@@ -8,25 +8,16 @@ Herramientas y notas para modificar *Inazuma Eleven GO Strikers 2013* (Wii) sobr
 
 Se trabaja desde T3 Code con dos papeles:
 
-- **Claude, orquestador**: habla con el usuario, decide y encarga. No escribe código.
-- **DeepSeek, `programador`** (`.opencode/agents/programador.md`, en OpenCode Go): hace la tarea entera, de buscar a abrir la PR. Si eres tú, salta a [Skills](#skills).
+- **Claude, orquestador**: habla con el usuario, decide y encarga con la skill `tarea`. No escribe código, ni usa subagentes de Claude salvo que el usuario los pida.
+- **DeepSeek, `programador`** (`.opencode/agents/programador.md`, en OpenCode Go): hace la tarea entera, de buscar a abrir la PR.
 
-Para un cambio evidente, el usuario puede hablar directamente con el `programador`, sin Claude.
-
-### Si eres Claude
-
-Para hacer una tarea o elegir la siguiente, carga la skill `tarea` (`/tarea`): trae el orden y la plantilla del encargo.
-
-1. **Gasta poco contexto.** Abre como mucho 2 o 3 ficheros; si hace falta buscar más, que lo haga el `programador`.
-2. **Encarga con `delegate_task`**, con `target`: `{ "providerInstanceId": "opencode", "model": "opencode-go/deepseek-v4.1-flash", "options": { "variant": "high" } }`. Una tarea, un encargo; en paralelo solo si son independientes y con `isolation: "worktree"`. No uses subagentes de Claude salvo que el usuario los pida.
-3. **El encargo se entiende solo**: el `programador` no ve la conversación. T3 ya lo arranca con su rol (`default_agent` en `opencode.json`), pero en `full-access` no cuentes con los permisos de su cabecera.
-4. **Espera el aviso de T3**, sin consultar el estado. Al terminar, lee el diff una vez: entero si toca el formato de los datos; si es enorme, las partes delicadas. No repitas sus pruebas si el CI está verde.
-5. **Si hay fallos, una ronda de correcciones** con la lista completa. Si sigue mal, replantea el encargo.
-6. Si OpenCode Go falla o se queda sin cuota, dilo y pregunta; no cambies de modelo ni programes tú.
+Para un cambio evidente, el usuario puede hablar directamente con el `programador`, sin Claude. Delicado, a revisar entero: el formato de los datos.
 
 ## Skills
 
 Viven en `.claude/skills/` y las leen Claude Code y OpenCode. Quien hace el trabajo carga las que toquen antes de editar, y solo esas.
+
+Las de la tabla son comunes a varios proyectos: enlaces a la copia del servidor donde se trabaja (`/home/dev/skills-comunes`), y se cambian allí. Fuera de él no están: sigue `CONTRIBUTING.md`.
 
 | Tema | Skill |
 |---|---|
@@ -46,6 +37,7 @@ Crea una skill técnica cuando un tema tenga reglas que se repiten o un fallo qu
 - `docs/CHANGELOG.md`: qué ha cambiado. `CONTRIBUTING.md`: ramas, PR y releases.
 - `docs/estado.md`: qué funciona, formato de los datos y próximos pasos. `docs/pruebas.md`: qué se ha probado.
 - `docs/NO_INCLUIDO.md`: qué no puede estar aquí y dónde se consigue.
+- Para proponer tareas, mira también «Próximos pasos» de `docs/estado.md` y la rama `ccr-82b58084-dinobq`, que tiene trabajo sin integrar.
 
 Si un dato importa, compruébalo en el código: la documentación puede ir por detrás.
 
@@ -59,11 +51,20 @@ Si un dato importa, compruébalo en el código: la documentación puede ir por d
 
 `python3 -m py_compile scripts/*.py`. No hay tests ni se puede abrir el juego aquí: di qué hay que probar en Dolphin.
 
+## Si algo falla
+
+Pide la revisión del juego, el fichero usado y lo que se ve en Dolphin.
+
+## Release
+
+La versión vive solo en el tag. Subir a `main` no despliega nada.
+
 ## Antes de dar un cambio por terminado
 
 - ¿Funciona con el fichero de otra revisión o avisa?
 - ¿Está apuntado en `docs/pruebas.md` lo que se ha probado?
 - El cambio, en `docs/CHANGELOG.md`.
+- Si algo ha cambiado de estado, también `docs/estado.md`.
 - En la PR, una línea por cada punto que aplique.
 
 ## Seguridad
